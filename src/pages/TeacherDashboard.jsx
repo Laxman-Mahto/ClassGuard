@@ -7,6 +7,7 @@ export default function TeacherDashboard({ sessionId, onEnded }) {
   const [events, setEvents] = useState([]);
   const [ending, setEnding] = useState(false);
   const [starting, setStarting] = useState(false);
+  const [showSummary, setShowSummary] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -142,13 +143,110 @@ export default function TeacherDashboard({ sessionId, onEnded }) {
       .update({ status: "ended" })
       .eq("id", sessionId);
     setEnding(false);
-    if (onEnded) onEnded();
+    setShowSummary(true);
   }
 
   if (!session) {
     return (
       <div className="min-h-screen flex items-center justify-center text-gray-500">
         Loading...
+      </div>
+    );
+  }
+
+  if (showSummary) {
+    const totalStudents = participants.length;
+    const flaggedCount = participants.filter((p) => flagCountFor(p.id) > 0).length;
+    const removedCount = participants.filter((p) => p.status === "removed").length;
+    const cleanCount = totalStudents - flaggedCount;
+
+    return (
+      <div className="min-h-screen bg-gray-50 p-4 flex flex-col items-center">
+        <div className="w-full max-w-2xl">
+          <div className="bg-white rounded-2xl shadow-md p-6 mt-6 mb-6">
+            <h1 className="text-lg font-semibold text-gray-800 mb-1">
+              Test summary
+            </h1>
+            <p className="text-sm text-gray-500 mb-6">{session.title}</p>
+
+            <div className="grid grid-cols-4 gap-3 mb-6">
+              <div className="bg-gray-50 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-gray-800">{totalStudents}</p>
+                <p className="text-xs text-gray-500">Students</p>
+              </div>
+              <div className="bg-green-50 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-green-600">{cleanCount}</p>
+                <p className="text-xs text-gray-500">Clean</p>
+              </div>
+              <div className="bg-red-50 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-red-600">{flaggedCount}</p>
+                <p className="text-xs text-gray-500">Flagged</p>
+              </div>
+              <div className="bg-amber-50 rounded-xl p-3 text-center">
+                <p className="text-2xl font-bold text-amber-600">{removedCount}</p>
+                <p className="text-xs text-gray-500">Removed</p>
+              </div>
+            </div>
+
+            <button
+              onClick={() => onEnded && onEnded()}
+              className="w-full bg-teal-600 text-white py-2 rounded-lg font-medium"
+            >
+              Create a new test
+            </button>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow-md p-6">
+            <h2 className="text-md font-semibold text-gray-800 mb-3">
+              Per-student breakdown
+            </h2>
+            <div className="space-y-2 mb-6">
+              {participants.map((p) => {
+                const flags = flagCountFor(p.id);
+                return (
+                  <div
+                    key={p.id}
+                    className="flex justify-between items-center p-3 bg-gray-50 rounded-lg"
+                  >
+                    <div>
+                      <p className="font-medium text-gray-800 text-sm">{p.name}</p>
+                      <p className="text-xs text-gray-500">{p.status}</p>
+                    </div>
+                    <span
+                      className={`text-sm font-semibold ${
+                        flags > 0 ? "text-red-600" : "text-green-600"
+                      }`}
+                    >
+                      {flags > 0 ? `${flags} flag${flags > 1 ? "s" : ""}` : "clean"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <h2 className="text-md font-semibold text-gray-800 mb-3">
+              Full event log
+            </h2>
+            <div className="space-y-2">
+              {events.length === 0 && (
+                <p className="text-sm text-gray-400">No events recorded.</p>
+              )}
+              {events.map((e) => {
+                const p = participants.find((p) => p.id === e.participant_id);
+                return (
+                  <div
+                    key={e.id}
+                    className="text-sm bg-gray-50 p-2 rounded-lg text-gray-600"
+                  >
+                    <span className="font-medium">{p?.name || "Unknown"}</span> —{" "}
+                    {readableEvent(e)} —{" "}
+                    {new Date(e.created_at).toLocaleTimeString()}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
