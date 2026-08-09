@@ -13,7 +13,7 @@ Questions on-screen, answers on paper — ClassGuard watches for tab switches, s
 <img src="https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white"/>
 </p>
 
-**[Live Demo](https://class-guard-9kvbpc74x-potato19.vercel.app/)** · **[Report a Bug](https://github.com/Laxman-Mahto/ClassGuard/issues)**
+**[Live Demo](https://class-guard-five.vercel.app/)** · **[Report a Bug](https://github.com/Laxman-Mahto/ClassGuard/issues)**
 
 </div>
 
